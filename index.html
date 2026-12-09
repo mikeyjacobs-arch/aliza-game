@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aliza's Peak &amp; Power Adventure</title>
+    <!-- Tailwind CSS for responsive, mobile-first layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Readable & Dyslexia-Friendly Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           BASE TYPOGRAPHY & ACCESSIBILITY MODES
+           ========================================================= */
+        :root {
+            --font-display: 'Fredoka', sans-serif;
+            --font-body: 'Lexend', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(155deg, #fff7ed 0%, #eff6ff 50%, #fdf2f8 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.4s ease;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+        }
+
+        /* Dyslexia-Friendly Mode: Atkinson Hyperlegible + warm tint + open tracking */
+        body.dyslexia-mode {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            background: #fdf8ee !important;
+            letter-spacing: 0.06em;
+            word-spacing: 0.14em;
+            line-height: 1.75;
+        }
+        body.dyslexia-mode .reading-target {
+            letter-spacing: 0.1em;
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+        }
+
+        /* =========================================================
+           TACTILE BUTTONS & GLASS CARDS
+           ========================================================= */
+        .game-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.18);
+            user-select: none;
+            cursor: pointer;
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.18);
+        }
+        .game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .card-glass {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 32px -8px rgba(30, 41, 59, 0.12);
+        }
+
+        /* =========================================================
+           PHYSICAL GAME ANIMATIONS (CLIMB, NINJA, GYMNASTICS, MAT)
+           ========================================================= */
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatIdle 2.5s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.86); }
+            70% { transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Safe Crash Mat Bounce when Aliza misses a hold */
+        @keyframes crashMatBounce {
+            0%   { transform: translate(-50%, -65%) scale(1); }
+            30%  { transform: translate(-50%, 15px) scale(1.12, 0.86); }
+            55%  { transform: translate(-50%, -32px) scale(0.94, 1.08); }
+            80%  { transform: translate(-50%, -10px) scale(1.03, 0.97); }
+            100% { transform: translate(-50%, -65%) scale(1); }
+        }
+        .do-crash-mat {
+            animation: crashMatBounce 0.75s ease-out;
+        }
+
+        /* Gymnastics Flip / Dismount */
+        @keyframes gymnastDismount {
+            0%   { transform: translate(-50%, -60%) rotate(0deg) scale(1); }
+            35%  { transform: translate(-20%, -120%) rotate(180deg) scale(1.12); }
+            75%  { transform: translate(10%, -85%) rotate(360deg) scale(1.06); }
+            100% { transform: translate(-50%, -60%) rotate(360deg) scale(1); }
+        }
+        .do-flip {
+            animation: gymnastDismount 0.85s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Ninja Leap Swing */
+        @keyframes ninjaLeap {
+            0%   { transform: translate(-50%, -60%) rotate(0deg); }
+            45%  { transform: translate(-50%, -115%) rotate(-14deg) scale(1.1); }
+            100% { transform: translate(-50%, -60%) rotate(0deg) scale(1); }
+        }
+        .do-ninja-leap {
+            animation: ninjaLeap 0.65s ease-in-out;
+        }
+
+        /* Soft horizontal wobble for gentle retry feedback */
+        @keyframes softWobble {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-wobble {
+            animation: softWobble 0.35s ease-in-out;
+        }
+
+        /* Chalk-Dust Burst & Gold-Medal Sparkle Particles */
+        .fx-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 90;
+            animation: particleBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes particleBurst {
+            0%   { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Confetti shower for finishing all 10 obstacles */
+        .confetti-piece {
+            position: fixed;
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 100;
+            animation: confettiFall 1.7s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(600deg); opacity: 0; }
+        }
+
+        /* Rock Climbing Hold Shape */
+        .climbing-hold-btn {
+            border-radius: 26px 18px 28px 20px;
+        }
+
+        /* Pulsing Microphone Animation for Read-Back Coach */
+        @keyframes micPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); transform: scale(1); }
+            50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); transform: scale(1.04); }
+        }
+        .mic-listening {
+            animation: micPulse 1.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- =========================================================
+         MAIN APPLICATION WRAPPER
+         ========================================================= -->
+    <div id="app" class="max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col min-h-screen">
+
+        <!-- TOP HUD HEADER -->
+        <header class="card-glass rounded-3xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Aliza Avatar -->
+            <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div id="hud-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <!-- Aliza SVG injected by JS -->
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Aliza's Peak &amp; Power</h1>
+                    <div class="flex items-center gap-2 text-xs font-semibold">
+                        <span id="hud-rank-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Rising Climber</span>
+                        <span class="text-amber-500 flex items-center gap-0.5 font-bold">
+                            ⭐ <span id="hud-stars">0</span>
+                        </span>
+                        <span id="hud-combo-pill" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔥 x2</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- Right Controls: Read Aloud Quick Button + Discreet Grown-Up Settings Gear -->
+            <div class="flex items-center gap-2">
+                <button id="btn-tts-quick" onclick="toggleQuickTTS()" title="Toggle Read-Aloud Voice"
+                    class="game-btn px-3 py-2 rounded-2xl bg-sky-100 text-sky-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 border border-sky-200">
+                    <span>🔊</span>
+                    <span id="tts-quick-label" class="hidden sm:inline">Voice: On</span>
+                </button>
+                <button onclick="openSettingsModal()" title="Grown-Up Settings (Flexibility Engine)"
+                    class="game-btn px-3 py-2 rounded-2xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 border border-slate-200">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">Grown-Ups</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             VIEW 1: HOME HUB (CHOOSE COURSE OR START 10-OBSTACLE RUN)
+             ========================================================= -->
+        <main id="view-home" class="flex-1 flex flex-col gap-5 animate-pop">
+            <!-- Hero Welcome Banner Starring Aliza -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 text-white p-5 sm:p-7 shadow-xl">
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <div class="inline-flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                            <span id="home-level-tag" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Level: 3rd Grade</span>
+                            <span id="home-focus-tag" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Focus: Balanced Mix</span>
+                            <span id="home-custom-tag" class="hidden px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-bold">✨ School Words Active</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-1">Let's Crush It, Aliza!</h2>
+                        <p class="text-white/95 text-sm sm:text-base max-w-lg">
+                            Conquer all <strong>10 obstacles</strong> by reading clues, slicing big words, and sticking epic gymnastics dismounts!
+                        </p>
+                        <div class="mt-4 flex flex-wrap justify-center sm:justify-start gap-3">
+                            <button onclick="startAdventure(settings.theme)" class="game-btn px-6 py-3 rounded-2xl bg-amber-300 text-slate-900 font-bold text-base shadow-lg flex items-center gap-2">
+                                <span>🚀</span> <span id="home-start-label">Start 10-Obstacle Triathlon!</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="home-aliza-stage" class="w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 animate-float">
+                        <!-- Large Aliza SVG -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Course / Theme Picker Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <button onclick="selectThemeAndStart('triathlon')" class="game-btn text-left card-glass rounded-3xl p-4 border-2 border-indigo-200 hover:border-indigo-500 bg-gradient-to-b from-white to-indigo-50/70 flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-2">🏆</div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">All 3 Worlds</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-2">Mix-It-Up Triathlon</h3>
+                        <p class="text-xs text-slate-600 mt-1">Climb canyons, stick beam routines, and hit the ninja buzzer across 10 stages!</p>
+                    </div>
+                    <div class="mt-3 text-indigo-700 font-bold text-xs">Play 10 Obstacles →</div>
+                </button>
+
+                <button onclick="selectThemeAndStart('climbing')" class="game-btn text-left card-glass rounded-3xl p-4 border-2 border-orange-200 hover:border-orange-500 bg-gradient-to-b from-white to-orange-50/70 flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-2">🧗‍♀️</div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-800 bg-orange-100 px-2 py-0.5 rounded-full">Canyon Cliffs</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-2">Canyon Rock Climb</h3>
+                        <p class="text-xs text-slate-600 mt-1">Grab the right word holds with chalk bursts to reach the 10th summit peak!</p>
+                    </div>
+                    <div class="mt-3 text-orange-700 font-bold text-xs">Climb the Canyon →</div>
+                </button>
+
+                <button onclick="selectThemeAndStart('ninja')" class="game-btn text-left card-glass rounded-3xl p-4 border-2 border-sky-200 hover:border-sky-500 bg-gradient-to-b from-white to-sky-50/70 flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-2">🥷</div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">Obstacle Course</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-2">Ultimate Ninja</h3>
+                        <p class="text-xs text-slate-600 mt-1">Slice big words to conquer the Quintuple Steps &amp; scale the Warped Wall!</p>
+                    </div>
+                    <div class="mt-3 text-sky-700 font-bold text-xs">Hit the Buzzer →</div>
+                </button>
+
+                <button onclick="selectThemeAndStart('gymnastics')" class="game-btn text-left card-glass rounded-3xl p-4 border-2 border-pink-200 hover:border-pink-500 bg-gradient-to-b from-white to-pink-50/70 flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-2">🤸‍♀️</div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 px-2 py-0.5 rounded-full">Gold Arena</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-2">Gymnastics Arena</h3>
+                        <p class="text-xs text-slate-600 mt-1">Order story clues and nail inferences to build Aliza's gold-medal combo!</p>
+                    </div>
+                    <div class="mt-3 text-pink-700 font-bold text-xs">Start Routine →</div>
+                </button>
+            </section>
+
+            <!-- Quick Aliza Gear Color Strip -->
+            <section class="card-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                    <span>🎀</span> <span>Aliza's Gear Color:</span>
+                </div>
+                <div class="flex items-center gap-2.5" id="home-color-picker">
+                    <!-- Rendered by JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- =========================================================
+             VIEW 2: ACTIVE 10-OBSTACLE GAME ARENA
+             ========================================================= -->
+        <main id="view-game" class="hidden flex-1 flex flex-col gap-3.5">
+            <!-- Game Sub-Header: Home, Obstacle Name, 10-Obstacle Progress & Optional Timer -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="goHome()" class="game-btn px-3.5 py-2 rounded-2xl bg-white text-slate-700 font-bold text-xs sm:text-sm border border-slate-200">
+                    ← Menu
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <span id="obstacle-badge" class="px-3 py-1 rounded-full bg-indigo-600 text-white font-display font-bold text-xs sm:text-sm shadow-sm">
+                        Obstacle 1 / 10
+                    </span>
+                    <span id="obstacle-name" class="font-display font-bold text-slate-800 text-sm sm:text-base">
+                        Quintuple Steps
+                    </span>
+                </div>
+
+                <!-- Optional Speed/Fluency Timer Pill -->
+                <div id="timer-container" class="hidden flex items-center gap-2 bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-2xl">
+                    <span class="text-sm">⏱️</span>
+                    <div class="w-20 h-2.5 bg-amber-200 rounded-full overflow-hidden">
+                        <div id="timer-bar" class="h-full bg-amber-500 transition-all duration-100" style="width: 100%;"></div>
+                    </div>
+                    <span id="timer-secs" class="text-xs font-bold text-amber-900 w-5 text-right">15s</span>
+                </div>
+            </div>
+
+            <!-- 10-Obstacle Progress Stepper Bar -->
+            <div class="flex items-center gap-1 sm:gap-1.5 px-1" id="progress-track">
+                <!-- 10 visual obstacle pips rendered by JS -->
+            </div>
+
+            <!-- LIVE PHYSICAL ADVENTURE STAGE (Canyon / Ninja / Gymnastics) -->
+            <div id="game-stage" class="card-glass rounded-3xl overflow-hidden relative h-44 sm:h-52">
+                <!-- Dynamic animated SVG world + Aliza character + Crash Mat -->
+            </div>
+
+            <!-- INTERACTIVE READING CHALLENGE CARD -->
+            <div id="game-card" class="card-glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center relative">
+                <!-- Dynamic mechanic UI (Climbing Holds / Syllable Slicer / Inference Passage / Routine Sequencer) -->
+            </div>
+
+            <!-- GROWTH-MINDSET FEEDBACK BAR -->
+            <div id="feedback-bar" class="min-h-[54px] rounded-2xl px-4 py-2.5 flex items-center justify-center gap-3 text-sm sm:text-base font-semibold transition-all bg-white/90 border border-slate-200 text-slate-700">
+                <span id="feedback-icon" class="text-2xl">✨</span>
+                <span id="feedback-text">You've got this, Aliza! Read carefully to power your next move.</span>
+            </div>
+        </main>
+
+        <!-- =========================================================
+             VIEW 3: CHAMPIONSHIP VICTORY SCREEN
+             ========================================================= -->
+        <main id="view-victory" class="hidden flex-1 flex flex-col items-center justify-center text-center animate-pop">
+            <div class="card-glass rounded-3xl p-7 sm:p-9 max-w-lg w-full">
+                <div class="text-6xl mb-3 animate-float" id="victory-emoji">🏆🥇</div>
+                <h2 class="text-3xl font-bold text-slate-800 mb-2" id="victory-title">Champion Aliza!</h2>
+                <p class="text-slate-600 text-base mb-5" id="victory-subtitle">
+                    You conquered all 10 obstacles and nailed the finale!
+                </p>
+
+                <!-- Words & Skills Conquered -->
+                <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Power Words You Conquered (Tap to Hear)</div>
+                    <div id="victory-words" class="flex flex-wrap justify-center gap-2"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="startAdventure(settings.theme)" class="game-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white font-bold text-base">
+                        Run Another 10 Obstacles! 🚀
+                    </button>
+                    <button onclick="goHome()" class="game-btn px-6 py-3.5 rounded-2xl bg-slate-100 text-slate-800 font-bold text-base border border-slate-200">
+                        Switch Course
+                    </button>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- =========================================================
+         GROWN-UP SETTINGS MODAL ("FLEXIBILITY ENGINE")
+         ========================================================= -->
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl animate-pop my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">⚙️ Grown-Up Settings</h3>
+                    <p class="text-xs text-slate-500">Customize Aliza's game on the fly without losing progress.</p>
+                </div>
+                <button onclick="closeSettingsModal(false)" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200">✕</button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- 1. Reading Level Slider -->
+                <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="slider-level" class="font-bold text-sm text-indigo-950">1. Reading Level</label>
+                        <span id="settings-level-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">Grade-Level (3rd)</span>
+                    </div>
+                    <input id="slider-level" type="range" min="1" max="3" step="1" value="2" oninput="onLevelSliderChange(this.value)"
+                        class="w-full accent-indigo-600 cursor-pointer">
+                    <div class="flex justify-between text-[11px] font-semibold text-slate-500 mt-1">
+                        <span>Emerging (1st–2nd)</span>
+                        <span>Grade-Level (3rd)</span>
+                        <span>Advanced (4th–5th)</span>
+                    </div>
+                </div>
+
+                <!-- 2. Course / Theme Switcher -->
+                <div>
+                    <label class="block font-bold text-sm text-slate-800 mb-2">2. Course / Theme</label>
+                    <div class="grid grid-cols-2 gap-2" id="settings-theme-grid">
+                        <button onclick="setSettingTheme('triathlon')" data-theme="triathlon" class="theme-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">🏆 Mix-It-Up Triathlon</button>
+                        <button onclick="setSettingTheme('climbing')" data-theme="climbing" class="theme-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">🧗‍♀️ Canyon Rock Climbing</button>
+                        <button onclick="setSettingTheme('ninja')" data-theme="ninja" class="theme-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">🥷 Ultimate Ninja Course</button>
+                        <button onclick="setSettingTheme('gymnastics')" data-theme="gymnastics" class="theme-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">🤸‍♀️ Gymnastics Arena</button>
+                    </div>
+                </div>
+
+                <!-- 3. Focus Mode Toggle -->
+                <div>
+                    <label class="block font-bold text-sm text-slate-800 mb-2">3. Reading Focus Mode</label>
+                    <div class="grid grid-cols-2 gap-2" id="settings-focus-grid">
+                        <button onclick="setSettingFocus('balanced')" data-focus="balanced" class="focus-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">✨ Balanced Mix</button>
+                        <button onclick="setSettingFocus('decoding')" data-focus="decoding" class="focus-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">🧩 Phonics &amp; Decoding</button>
+                        <button onclick="setSettingFocus('comprehension')" data-focus="comprehension" class="focus-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">📖 Comprehension &amp; Inference</button>
+                        <button onclick="setSettingFocus('fluency')" data-focus="fluency" class="focus-opt px-3 py-2 rounded-xl text-xs font-bold border text-left">⚡ Speed &amp; Fluency</button>
+                    </div>
+                </div>
+
+                <!-- 4. Custom Word Injector -->
+                <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="custom-words-input" class="font-bold text-sm text-amber-950">4. Custom School Word Injector</label>
+                        <span id="custom-word-count" class="text-xs font-bold text-amber-800">0 active</span>
+                    </div>
+                    <p class="text-xs text-amber-900/80 mb-2">
+                        Paste 5–10 spelling or vocabulary words from Aliza's school week (separated by commas or new lines). They'll appear right on the holds &amp; obstacles!
+                    </p>
+                    <textarea id="custom-words-input" rows="2" placeholder="e.g., courage, balance, adventure, summit, rhythm, obstacle"
+                        class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                    <div class="flex items-center gap-2 mt-2">
+                        <button onclick="applyCustomWords()" class="game-btn px-4 py-1.5 rounded-xl bg-amber-500 text-white font-bold text-xs">
+                            Inject Words into Game
+                        </button>
+                        <button onclick="clearCustomWords()" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 font-bold text-xs border border-slate-200 hover:bg-slate-50">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. Accessibility & Low-Stress Toggles -->
+                <div>
+                    <label class="block font-bold text-sm text-slate-800 mb-2">5. Accessibility, Voice &amp; Read-Back Coach</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-700">Dyslexia-Friendly Font</span>
+                            <input type="checkbox" id="opt-dyslexia" onchange="toggleAccessibility('dyslexiaMode', this.checked)" class="w-4 h-4 accent-indigo-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-700">Read-Aloud (TTS Voice)</span>
+                            <input type="checkbox" id="opt-tts" onchange="toggleAccessibility('ttsEnabled', this.checked)" class="w-4 h-4 accent-indigo-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-700">Sound Effects (Warm Audio)</span>
+                            <input type="checkbox" id="opt-sfx" onchange="toggleAccessibility('sfxEnabled', this.checked)" class="w-4 h-4 accent-indigo-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-700">Fluency Timer (Optional)</span>
+                            <input type="checkbox" id="opt-timer" onchange="toggleAccessibility('timerEnabled', this.checked)" class="w-4 h-4 accent-indigo-600">
+                        </label>
+                    </div>
+
+                    <!-- Human Narrator Voice Picker -->
+                    <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label for="opt-voice" class="text-xs font-bold text-sky-950">Narrator Voice (Natural / Human Voices)</label>
+                            <button onclick="testNarratorVoice()" class="game-btn px-3 py-1 rounded-xl bg-sky-600 text-white text-xs font-bold">
+                                🔊 Test "Aliza"
+                            </button>
+                        </div>
+                        <select id="opt-voice" onchange="onVoiceChange(this.value)"
+                            class="w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            <option value="">Auto-Pick Most Natural Voice</option>
+                        </select>
+                        <p class="text-[11px] text-sky-900/75 mt-1.5">
+                            Tip: Voices labeled <strong>Natural</strong>, <strong>Enhanced</strong>, or <strong>Google</strong> sound the warmest. Aliza's name is always spoken as <em>"A-LEE-ZA"</em>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="resetAllProgress()" id="btn-reset-stats" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">
+                    Reset Stars
+                </button>
+                <button onclick="closeSettingsModal(true)" class="game-btn px-6 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">
+                    Apply &amp; Resume
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT ENGINE: FLEXIBILITY ENGINE, WEB AUDIO, 10-OBSTACLE GAMEPLAY
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           1. PERSISTENT SETTINGS & STATE
+           ========================================================= */
+        const STORAGE_KEY = 'aliza_peak_power_v2';
+        const TOTAL_OBSTACLES = 10;
+
+        const GEAR_COLORS = [
+            { name: 'Magenta Star', hex: '#ec4899' },
+            { name: 'Electric Purple', hex: '#8b5cf6' },
+            { name: 'Canyon Teal', hex: '#14b8a6' },
+            { name: 'Ninja Crimson', hex: '#ef4444' },
+            { name: 'Gold Medal', hex: '#f59e0b' },
+            { name: 'Sky Bolt', hex: '#3b82f6' }
+        ];
+
+        const OBSTACLE_NAMES = {
+            climbing: [
+                'Red Rock Base', 'Chalk Ledge', 'Lizard Crack', 'Canyon Arch', 'Eagle Perch',
+                'Sandstone Overhang', 'Sunset Chimney', 'Falcon Ridge', 'Skyline Pitch', 'Grand Canyon Summit'
+            ],
+            ninja: [
+                'Quintuple Steps', 'Spinning Log', 'Floating Rings', 'Bridge of Blades', 'Salmon Ladder',
+                'Spider Climb', 'Cliffhanger Ledge', 'Cargo Net Swing', 'Flying Bar', 'Warped Wall Buzzer'
+            ],
+            gymnastics: [
+                'Warm-Up Cartwheel', 'Springboard Launch', 'Balance Beam Walk', 'Split Leap', 'Uneven Bars Kip',
+                'Back Handspring', 'Beam Turn Combo', 'Vault Pike', 'Floor Tumbling Pass', 'Gold Medal Dismount'
+            ]
+        };
+
+        const DEFAULT_SETTINGS = {
+            readingLevel: 2,        // 1: Emerging (1st-2nd), 2: Grade-Level (3rd), 3: Advanced (4th-5th)
+            theme: 'triathlon',     // 'triathlon' | 'climbing' | 'ninja' | 'gymnastics'
+            focusMode: 'balanced',  // 'balanced' | 'decoding' | 'comprehension' | 'fluency'
+            customWords: [],
+            dyslexiaMode: false,
+            ttsEnabled: true,
+            sfxEnabled: true,
+            timerEnabled: false,    // Auto-on in fluency mode unless user turns off
+            selectedVoiceName: '',  // Optional user-picked natural voice
+            gearColor: '#ec4899',
+            stars: 0,
+            coursesCompleted: 0
+        };
+
+        let settings = loadSettings();
+        let resetConfirmArmed = false;
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+            } catch (e) {
+                console.warn('Could not load saved settings:', e);
+            }
+            return { ...DEFAULT_SETTINGS };
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+            } catch (e) {
+                console.warn('Could not save settings:', e);
+            }
+        }
+
+        /* =========================================================
+           2. WARM ACOUSTIC WEB AUDIO API ENGINE
+           ========================================================= */
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!settings.sfxEnabled) return null;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', startTimeOffset = 0, vol = 0.14) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + startTimeOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            // Smooth acoustic attack & natural warm decay (avoids harsh robotic clicks)
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function playSfx(kind) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                if (kind === 'click') {
+                    // Warm wooden marimba tap
+                    playTone(520, 0.09, 'sine', 0, 0.1);
+                } else if (kind === 'chalk') {
+                    // Soft chalk-puff + warm acoustic major chord
+                    const bufferSize = Math.floor(ctx.sampleRate * 0.12);
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * 0.6;
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 1400;
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.11, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    noise.start();
+                    playTone(523.25, 0.22, 'sine', 0.03, 0.13);
+                    playTone(659.25, 0.24, 'sine', 0.1, 0.13);
+                    playTone(783.99, 0.3, 'sine', 0.17, 0.13);
+                } else if (kind === 'sparkle') {
+                    // Warm harp-like ascending chime
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.28, 'sine', i * 0.075, 0.12));
+                } else if (kind === 'ninja') {
+                    // Smooth acoustic whoosh + bright bell chime (no harsh sawtooth)
+                    playTone(392.0, 0.14, 'sine', 0, 0.11);
+                    playTone(587.33, 0.18, 'sine', 0.07, 0.13);
+                    playTone(880.0, 0.28, 'sine', 0.14, 0.13);
+                } else if (kind === 'mat') {
+                    // Gentle, warm cushiony bounce
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.14);
+                    osc.frequency.exponentialRampToValueAtTime(235, now + 0.28);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.15, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (kind === 'fanfare') {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.4, 'sine', i * 0.1, 0.14));
+                }
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        /* =========================================================
+           3. HUMAN-SOUNDING SPEECH SYNTHESIS & "A-LEE-ZA" PRONUNCIATION
+           ========================================================= */
+        let bestVoice = null;
+        let availableEnglishVoices = [];
+
+        // Convert visual spelling "Aliza" into phonetic "Aleeza" (A-LEE-ZA) for natural TTS
+        function formatForSpeech(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/\bAliza['’]s\b/gi, "Aleeza's")
+                .replace(/\bAliza\b/gi, 'Aleeza');
+        }
+
+        function scoreHumanVoice(v) {
+            const name = (v.name || '').toLowerCase();
+            const lang = (v.lang || '').toLowerCase();
+            let score = 0;
+            if (lang.startsWith('en-us')) score += 40;
+            else if (lang.startsWith('en')) score += 25;
+            else return -100;
+
+            // Strongly prefer modern Neural / Natural / Enhanced human voices
+            if (/natural|neural|online \(natural\)/i.test(name)) score += 90;
+            if (/enhanced|premium|siri/i.test(name)) score += 75;
+            if (/ava|emma|jenny|aria|zoe|allison|samantha|serena|martha|karen|tessa|nova/i.test(name)) score += 45;
+            if (/google us english/i.test(name)) score += 55;
+            if (/google uk english female/i.test(name)) score += 40;
+
+            // Penalize older, robotic-sounding system voices
+            if (/espeak|compact|david|zira|mark|fred|albert|whisper|trinoids|zarvox|cellos/i.test(name)) score -= 35;
+            return score;
+        }
+
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || !voices.length) return;
+
+            availableEnglishVoices = voices
+                .filter(v => /^en/i.test(v.lang))
+                .sort((a, b) => scoreHumanVoice(b) - scoreHumanVoice(a));
+
+            if (settings.selectedVoiceName) {
+                const match = availableEnglishVoices.find(v => v.name === settings.selectedVoiceName);
+                bestVoice = match || availableEnglishVoices[0] || voices[0] || null;
+            } else {
+                bestVoice = availableEnglishVoices[0] || voices[0] || null;
+            }
+            populateVoiceDropdown();
+        }
+
+        function populateVoiceDropdown() {
+            const sel = document.getElementById('opt-voice');
+            if (!sel) return;
+            const currentVal = settings.selectedVoiceName || '';
+            sel.innerHTML = `<option value="">Auto-Pick Most Natural (${bestVoice ? bestVoice.name : 'Default'})</option>` +
+                availableEnglishVoices.map(v =>
+                    `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === currentVal ? 'selected' : ''}>${v.name} (${v.lang})</option>`
+                ).join('');
+        }
+
+        function onVoiceChange(voiceName) {
+            settings.selectedVoiceName = voiceName;
+            saveSettings();
+            initVoices();
+            testNarratorVoice();
+        }
+
+        function testNarratorVoice() {
+            speak("Awesome job, Aliza! Let's climb to the summit together!", true);
+        }
+
+        if ('speechSynthesis' in window) {
+            initVoices();
+            window.speechSynthesis.onvoiceschanged = initVoices;
+        }
+
+        function speak(text, force = false) {
+            if (!settings.ttsEnabled && !force) return;
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const spokenText = formatForSpeech(text);
+                const u = new SpeechSynthesisUtterance(spokenText);
+                if (bestVoice) u.voice = bestVoice;
+                u.lang = bestVoice ? bestVoice.lang : 'en-US';
+                // Keep pitch at natural 1.0 (pitch shifting makes voices sound robotic)
+                u.pitch = 1.0;
+                u.rate = settings.readingLevel === 1 ? 0.88 : 0.96;
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                console.warn('TTS skipped:', e);
+            }
+        }
+
+        /* =========================================================
+           3B. INTERACTIVE READ-BACK VOICE COACH (SPEECH RECOGNITION)
+           ========================================================= */
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        let activeRecognition = null;
+        let isListening = false;
+
+        function stopReadBack() {
+            if (activeRecognition) {
+                try { activeRecognition.abort(); } catch (e) {}
+                activeRecognition = null;
+            }
+            isListening = false;
+            const micBtn = document.getElementById('btn-mic-coach');
+            if (micBtn) {
+                micBtn.classList.remove('mic-listening', '!bg-rose-500', '!text-white');
+                micBtn.innerHTML = `<span>🎤</span> <span>Read Out Loud</span>`;
+            }
+        }
+
+        function cleanWord(w) {
+            return String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        // Gentle edit-distance helper so slight child pronunciation quirks still feel encouraging
+        function editDistance(a, b) {
+            if (a === b) return 0;
+            if (!a.length) return b.length;
+            if (!b.length) return a.length;
+            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function wordMatchesSpoken(targetWord, spokenTokens) {
+            const t = cleanWord(targetWord);
+            if (!t) return true;
+            // Accept "aliza" / "aleeza" / "eliza" / "alisa" variants from speech-to-text
+            if (t === 'aliza' || t === 'alizas') {
+                return spokenTokens.some(s => /^(aliza|aleeza|eliza|alisa|elisa|liza|alizas|aleezas|elizas)$/.test(s));
+            }
+            for (const s of spokenTokens) {
+                if (s === t) return true;
+                if (t.length >= 4 && editDistance(t, s) <= 1) return true;
+                if (t.length >= 7 && editDistance(t, s) <= 2) return true;
+            }
+            return false;
+        }
+
+        function renderReadBackCoachUI(targetText, label = 'Read Out Loud') {
+            const safeTarget = String(targetText || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return `
+                <div class="mt-4 pt-3 border-t border-slate-200/80 w-full flex flex-col items-center">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="btn-mic-coach" onclick="toggleReadBack('${safeTarget}')"
+                            class="game-btn px-4 py-2 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🎤</span> <span>${label}</span>
+                        </button>
+                        <span class="text-[11px] font-semibold text-slate-500">Read to the game for bonus stars &amp; word coaching!</span>
+                    </div>
+                    <div id="readback-panel" class="hidden mt-3 w-full max-w-xl rounded-2xl bg-slate-50 border border-slate-200 p-3 text-left">
+                        <div id="readback-status" class="text-xs font-bold text-slate-600 mb-1.5">🎤 Listening...</div>
+                        <div id="readback-words" class="flex flex-wrap gap-1.5 text-sm sm:text-base leading-relaxed"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleReadBack(targetText) {
+            if (isListening) {
+                stopReadBack();
+                return;
+            }
+
+            const panel = document.getElementById('readback-panel');
+            const statusEl = document.getElementById('readback-status');
+            const wordsEl = document.getElementById('readback-words');
+            const micBtn = document.getElementById('btn-mic-coach');
+
+            if (!SpeechRecognitionAPI) {
+                if (panel && statusEl) {
+                    panel.classList.remove('hidden');
+                    statusEl.textContent = '🎤 Voice reading works best in Chrome, Edge, or Safari with a microphone!';
+                }
+                return;
+            }
+
+            // Pause TTS so the mic doesn't hear the computer's own voice
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            try {
+                const rec = new SpeechRecognitionAPI();
+                rec.lang = 'en-US';
+                rec.interimResults = true;
+                rec.continuous = false;
+                rec.maxAlternatives = 3;
+
+                activeRecognition = rec;
+                isListening = true;
+                playSfx('click');
+
+                if (micBtn) {
+                    micBtn.classList.add('mic-listening', '!bg-rose-500', '!text-white');
+                    micBtn.innerHTML = `<span>🔴</span> <span>Listening... (Tap to Stop)</span>`;
+                }
+                if (panel) panel.classList.remove('hidden');
+                if (statusEl) statusEl.textContent = '🎤 Go ahead, Aliza! Read it loud and clear...';
+                if (wordsEl) wordsEl.innerHTML = `<span class="text-slate-400 italic text-xs">Waiting for your voice...</span>`;
+
+                let bestTranscript = '';
+
+                rec.onresult = (event) => {
+                    let combined = '';
+                    for (let i = 0; i < event.results.length; i++) {
+                        combined += ' ' + event.results[i][0].transcript;
+                    }
+                    bestTranscript = combined.trim();
+                    if (statusEl) statusEl.textContent = `🎤 I heard: "${bestTranscript}"`;
+                    evaluateReadBack(targetText, bestTranscript, false);
+                };
+
+                rec.onerror = (ev) => {
+                    const msg = ev.error === 'not-allowed'
+                        ? 'Microphone permission is needed so the game can hear Aliza read!'
+                        : 'I didn’t quite catch that—tap the mic and try again, Aliza!';
+                    if (statusEl) statusEl.textContent = '🎤 ' + msg;
+                    stopReadBack();
+                };
+
+                rec.onend = () => {
+                    const hadSpeech = bestTranscript.length > 0;
+                    stopReadBack();
+                    if (hadSpeech) {
+                        evaluateReadBack(targetText, bestTranscript, true);
+                    } else if (statusEl) {
+                        statusEl.textContent = '🎤 Tap "Read Out Loud" and speak clearly when you’re ready!';
+                    }
+                };
+
+                rec.start();
+            } catch (e) {
+                stopReadBack();
+                if (panel && statusEl) {
+                    panel.classList.remove('hidden');
+                    statusEl.textContent = '🎤 Could not start microphone. Please check browser mic permissions.';
+                }
+            }
+        }
+
+        function evaluateReadBack(targetText, transcript, isFinal) {
+            const wordsEl = document.getElementById('readback-words');
+            const statusEl = document.getElementById('readback-status');
+            if (!wordsEl) return;
+
+            const targetRawWords = targetText.trim().split(/\s+/).filter(Boolean);
+            const spokenTokens = transcript.trim().split(/\s+/).map(cleanWord).filter(Boolean);
+
+            let matchedCount = 0;
+            const missedWords = [];
+
+            wordsEl.innerHTML = targetRawWords.map(rawW => {
+                const ok = wordMatchesSpoken(rawW, spokenTokens);
+                if (ok) {
+                    matchedCount++;
+                    return `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold border border-emerald-300">✓ ${rawW}</span>`;
+                } else {
+                    const clean = rawW.replace(/[^a-zA-Z'-]/g, '');
+                    if (clean) missedWords.push(clean);
+                    const safeSpeak = clean.replace(/'/g, "\\'");
+                    return `<button onclick="speak('${safeSpeak}', true)" title="Tap to hear this word"
+                        class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold border border-amber-400 border-dashed cursor-pointer">
+                        🔊 ${rawW}
+                    </button>`;
+                }
+            }).join('');
+
+            if (!isFinal) return;
+
+            const accuracy = targetRawWords.length ? (matchedCount / targetRawWords.length) : 0;
+
+            if (accuracy >= 0.8 || (targetRawWords.length === 1 && matchedCount === 1)) {
+                playSfx('sparkle');
+                if (!run.readBonusEarned) {
+                    run.readBonusEarned = true;
+                    settings.stars += 1;
+                    saveSettings();
+                    updateHUD();
+                }
+                if (statusEl) statusEl.textContent = `🌟 Super smooth reading, Aliza! (+1 Bonus Reading Star ⭐)`;
+                setFeedback(`Awesome reading out loud, Aliza! You nailed it!`, 'success');
+                speak(`Awesome reading, Aliza! You sounded so smooth and confident!`);
+            } else {
+                playSfx('click');
+                const practiceList = missedWords.slice(0, 3);
+                if (statusEl) {
+                    statusEl.textContent = `💛 Great effort, Aliza! Tap any yellow word to hear it, then try reading again!`;
+                }
+                setFeedback(`Nice try, Aliza! Tap the yellow word${practiceList.length > 1 ? 's' : ''} to hear ${practiceList.length > 1 ? 'them' : 'it'}, then read again!`, 'hint');
+                if (practiceList.length > 0) {
+                    speak(`Great try, Aliza! Let's practice the word ${practiceList[0]}. Tap the yellow word to hear it again.`);
+                }
+            }
+        }
+
+        /* =========================================================
+           4. AGE-APPROPRIATE READING CONTENT BANKS (LEVELS 1, 2, 3)
+           ========================================================= */
+        const CONTENT_BANK = {
+            // A. MULTI-SYLLABLE DECODING (Ninja Syllable Slicer)
+            syllables: {
+                1: [
+                    { word: 'summit', parts: ['sum', 'mit'], clue: 'The very top of a mountain!' },
+                    { word: 'tumble', parts: ['tum', 'ble'], clue: 'To roll and flip on a gym mat.' },
+                    { word: 'ribbon', parts: ['rib', 'bon'], clue: 'A bright prize or hair tie.' },
+                    { word: 'canyon', parts: ['can', 'yon'], clue: 'A deep rocky valley to climb.' },
+                    { word: 'ladder', parts: ['lad', 'der'], clue: 'You climb up its rungs.' },
+                    { word: 'magnet', parts: ['mag', 'net'], clue: 'Pulls metal clips together.' },
+                    { word: 'helmet', parts: ['hel', 'met'], clue: 'Keeps a climber safe.' },
+                    { word: 'sunset', parts: ['sun', 'set'], clue: 'When the sky turns orange at night.' }
+                ],
+                2: [
+                    { word: 'gymnastics', parts: ['gym', 'nas', 'tics'], clue: 'Flipping, leaping, and balancing on the beam!' },
+                    { word: 'adventure', parts: ['ad', 'ven', 'ture'], clue: 'An exciting journey or quest.' },
+                    { word: 'obstacle', parts: ['ob', 'sta', 'cle'], clue: 'A challenge to climb or swing over.' },
+                    { word: 'handstand', parts: ['hand', 'stand'], clue: 'Balancing upside down on your hands!' },
+                    { word: 'champion', parts: ['cham', 'pi', 'on'], clue: 'A winner who never gives up.' },
+                    { word: 'carabiner', parts: ['car', 'a', 'bi', 'ner'], clue: 'A strong metal clip for climbing ropes.' },
+                    { word: 'confident', parts: ['con', 'fi', 'dent'], clue: 'Believing in yourself!' },
+                    { word: 'cartwheel', parts: ['cart', 'wheel'], clue: 'A sideways gymnastics spin.' }
+                ],
+                3: [
+                    { word: 'determination', parts: ['de', 'ter', 'mi', 'na', 'tion'], clue: 'Sticking with a tough climb until you reach the top.' },
+                    { word: 'equilibrium', parts: ['e', 'qui', 'lib', 'ri', 'um'], clue: 'Perfect balance on a narrow beam.' },
+                    { word: 'acrobatics', parts: ['ac', 'ro', 'bat', 'ics'], clue: 'Amazing leaps, twists, and mid-air flips.' },
+                    { word: 'perseverance', parts: ['per', 'se', 'ver', 'ance'], clue: 'Trying again after bouncing on the crash mat.' },
+                    { word: 'exhilarating', parts: ['ex', 'hil', 'a', 'rat', 'ing'], clue: 'Thrilling and super exciting!' },
+                    { word: 'bouldering', parts: ['boul', 'der', 'ing'], clue: 'Climbing rocky routes close to the crash pad.' }
+                ]
+            },
+
+            // B. VOCABULARY, SYNONYMS & CONTEXT CLUES (Canyon Rock Climbing Holds)
+            vocab: {
+                1: [
+                    {
+                        prompt: 'Which climbing hold means the same as "BRAVE"?',
+                        answer: 'bold',
+                        distractors: ['sleepy', 'tiny'],
+                        hint: 'Someone who is bold is not afraid to try a tall cliff!'
+                    },
+                    {
+                        prompt: 'Aliza dusted her hands with white ____ so she would not slip.',
+                        answer: 'chalk',
+                        distractors: ['cloud', 'soup'],
+                        hint: 'Climbers and gymnasts rub this white powder on their hands for grip.'
+                    },
+                    {
+                        prompt: 'Which word means the same as "FAST"?',
+                        answer: 'swift',
+                        distractors: ['heavy', 'quiet'],
+                        hint: 'A swift ninja zips across the steps quickly!'
+                    },
+                    {
+                        prompt: 'Aliza took a giant ____ from the springboard to the mat.',
+                        answer: 'leap',
+                        distractors: ['nap', 'whisper'],
+                        hint: 'It is another word for a big jump.'
+                    },
+                    {
+                        prompt: 'Which word means "the very top of a mountain"?',
+                        answer: 'peak',
+                        distractors: ['puddle', 'tunnel'],
+                        hint: 'Climbers cheer when they reach the highest point!'
+                    },
+                    {
+                        prompt: 'The blue crash mat felt soft and ____ when Aliza landed.',
+                        answer: 'bouncy',
+                        distractors: ['rocky', 'icy'],
+                        hint: 'A gym mat springs right back up like a trampoline.'
+                    }
+                ],
+                2: [
+                    {
+                        prompt: 'Which climbing hold is a SYNONYM for "GRIP"?',
+                        answer: 'clasp',
+                        distractors: ['drop', 'wander'],
+                        hint: 'To clasp a rock hold means to hold onto it tightly.'
+                    },
+                    {
+                        prompt: 'Aliza stayed ____ on the narrow balance beam without wobbling.',
+                        answer: 'steady',
+                        distractors: ['clumsy', 'frantic'],
+                        hint: 'Steady means calm, balanced, and firmly in control.'
+                    },
+                    {
+                        prompt: 'Which word means "to climb up higher"?',
+                        answer: 'ascend',
+                        distractors: ['vanish', 'mumble'],
+                        hint: 'Think of going UP the canyon wall—ascend!'
+                    },
+                    {
+                        prompt: 'Aliza felt a surge of ____ before trying the tall Warped Wall.',
+                        answer: 'courage',
+                        distractors: ['boredom', 'silence'],
+                        hint: 'Courage is being brave even when an obstacle looks huge.'
+                    },
+                    {
+                        prompt: 'Which word means "quick and able to move easily"?',
+                        answer: 'agile',
+                        distractors: ['stiff', 'gloomy'],
+                        hint: 'Cats, ninjas, and gymnasts are very agile!'
+                    },
+                    {
+                        prompt: 'After ten tough obstacles, Aliza reached the canyon ____.',
+                        answer: 'summit',
+                        distractors: ['basement', 'shadow'],
+                        hint: 'Summit is the highest peak of a climb.'
+                    }
+                ],
+                3: [
+                    {
+                        prompt: 'Which hold means "refusing to give up when a climb is tough"?',
+                        answer: 'resilient',
+                        distractors: ['hesitant', 'fragile'],
+                        hint: 'A resilient athlete bounces right back after a slip!'
+                    },
+                    {
+                        prompt: 'Aliza surveyed the rocky ____ to plan her safest route upward.',
+                        answer: 'terrain',
+                        distractors: ['melody', 'recipe'],
+                        hint: 'Terrain describes the ground, rocks, and slopes of an outdoor area.'
+                    },
+                    {
+                        prompt: 'Which word is a SYNONYM for "EXACT AND CAREFUL"?',
+                        answer: 'precise',
+                        distractors: ['careless', 'chaotic'],
+                        hint: 'A precise foot placement on the beam keeps you centered.'
+                    },
+                    {
+                        prompt: 'The crowd erupted in cheers as Aliza stuck her ____ dismount.',
+                        answer: 'flawless',
+                        distractors: ['tangled', 'ordinary'],
+                        hint: 'Flawless means completely without mistakes!'
+                    },
+                    {
+                        prompt: 'Using great ____, Aliza swung smoothly from ring to ring.',
+                        answer: 'momentum',
+                        distractors: ['stillness', 'mystery'],
+                        hint: 'Momentum is the forward energy that carries you through a swing.'
+                    }
+                ]
+            },
+
+            // C. COMPREHENSION & INFERENCE PASSAGES (Gymnastics & Canyon Clues)
+            inference: {
+                1: [
+                    {
+                        passage: 'Aliza rubbed white chalk on her palms and checked the buckle on her harness. She looked up at the bright yellow holds.',
+                        question: 'What is Aliza getting ready to do?',
+                        answer: 'Climb up the rock wall',
+                        distractors: ['Go swimming in a pool', 'Bake a birthday cake'],
+                        hint: 'Think about who uses white chalk, a harness, and yellow holds!'
+                    },
+                    {
+                        passage: 'Aliza took a deep breath, stretched her arms high, and pointed her toes on the narrow wooden beam.',
+                        question: 'Why did Aliza stretch her arms out wide?',
+                        answer: 'To help her keep her balance',
+                        distractors: ['To catch raindrops', 'To hide from her coach'],
+                        hint: 'Spreading your arms wide helps you stay steady on a beam.'
+                    },
+                    {
+                        passage: 'When Aliza slipped off the second ring, she landed softly on the thick blue mat, smiled, and hopped right back up.',
+                        question: 'How does Aliza feel about trying again?',
+                        answer: 'She is brave and does not give up',
+                        distractors: ['She wants to quit forever', 'She is too sleepy to play'],
+                        hint: 'Look at what she did after landing—she smiled and hopped right back up!'
+                    }
+                ],
+                2: [
+                    {
+                        passage: 'Halfway up Red Rock Canyon, Aliza noticed a loose pebble on the left ledge. She shifted her weight to the solid orange hold on the right instead.',
+                        question: 'Why did Aliza choose the orange hold?',
+                        answer: 'Because the left ledge was loose and unsafe',
+                        distractors: ['Because she forgot her climbing shoes', 'Because it started snowing'],
+                        hint: 'Re-read the first sentence: what did she notice on the left ledge?'
+                    },
+                    {
+                        passage: 'The Warped Wall was taller than Aliza had ever seen. Instead of stopping at the bottom, she sprinted fast and kicked upward with all her power.',
+                        question: 'Why did Aliza sprint so fast before reaching the wall?',
+                        answer: 'Speed gave her the power to run up the curved wall',
+                        distractors: ['She was trying to leave the gym early', 'She wanted to race a turtle'],
+                        hint: 'Running fast builds momentum so you can climb higher up a curved wall!'
+                    },
+                    {
+                        passage: 'Before her floor routine, Aliza closed her eyes and pictured every cartwheel, leap, and landing in her mind. When the music started, she nailed every move.',
+                        question: 'How did picturing the routine help Aliza?',
+                        answer: 'It helped her feel calm and remember each step',
+                        distractors: ['It made the music play louder', 'It made the floor disappear'],
+                        hint: 'Athletes imagine their moves ahead of time so their brain and body feel ready.'
+                    },
+                    {
+                        passage: 'Aliza heard the buzzer ring as her teammate crossed the finish line. Aliza ran over with a huge grin and gave a giant high-five.',
+                        question: 'What does this show about Aliza?',
+                        answer: 'She is a kind and supportive teammate',
+                        distractors: ['She was upset about the buzzer', 'She did not see her teammate'],
+                        hint: 'Notice her huge grin and high-five—that shows great sportsmanship!'
+                    }
+                ],
+                3: [
+                    {
+                        passage: 'As the canyon wind picked up, Aliza paused at a wide sandstone ledge. She clipped in securely, took three slow breaths, and studied the next three handholds before moving.',
+                        question: 'What can you infer about Aliza’s climbing strategy?',
+                        answer: 'She plans ahead carefully instead of rushing in windy weather',
+                        distractors: ['She decided to climb down immediately', 'She prefers climbing with her eyes closed'],
+                        hint: 'Look at her actions: pausing, breathing slowly, and studying the holds ahead.'
+                    },
+                    {
+                        passage: 'During practice, Aliza wobbled on her beam turn twice. She asked her coach to watch her shoulders, adjusted her posture, and landed the third turn without a single wobble.',
+                        question: 'Why was Aliza able to nail the third turn?',
+                        answer: 'She used feedback from her coach to fix her posture',
+                        distractors: ['The balance beam became twice as wide', 'She skipped the turn completely'],
+                        hint: 'Notice what changed between the second wobble and the third turn!'
+                    },
+                    {
+                        passage: 'Aliza noticed the third hanging ring was slightly farther away than the first two. She added an extra swing with her legs to build momentum before letting go.',
+                        question: 'Why did Aliza add an extra leg swing?',
+                        answer: 'To generate enough forward energy to reach the farther ring',
+                        distractors: ['To slow herself down to a complete stop', 'Because she forgot which way to go'],
+                        hint: 'An extra swing builds momentum to cross a wider gap!'
+                    }
+                ]
+            },
+
+            // D. STORY SEQUENCING (Gymnastics Routine Combo Builder)
+            sequences: {
+                1: [
+                    {
+                        title: 'Aliza’s Balance Beam Routine',
+                        steps: [
+                            'First, Aliza steps onto the beam and lifts her chin.',
+                            'Next, she leaps high and lands with steady feet.',
+                            'Finally, she sticks her dismount and waves to the crowd!'
+                        ]
+                    },
+                    {
+                        title: 'Climbing the Canyon Wall',
+                        steps: [
+                            'First, Aliza puts on her climbing shoes and chalk.',
+                            'Next, she grabs the bright handholds to climb higher.',
+                            'Finally, she rings the bell at the top of the cliff!'
+                        ]
+                    }
+                ],
+                2: [
+                    {
+                        title: 'Conquering the Warped Wall',
+                        steps: [
+                            'First, Aliza eyes the top ledge and takes a deep breath.',
+                            'Next, she sprints forward to build unstoppable speed.',
+                            'Then, she plants her foot high on the curve and grabs the rim.',
+                            'Finally, she pulls herself up and slams the ninja buzzer!'
+                        ]
+                    },
+                    {
+                        title: 'Championship Vault Routine',
+                        steps: [
+                            'First, Aliza dashes down the runway toward the springboard.',
+                            'Next, she bounces off the board with arms stretched tall.',
+                            'Then, she pushes cleanly off the vault table into the air.',
+                            'Finally, she sticks a rock-solid landing on the blue mat!'
+                        ]
+                    }
+                ],
+                3: [
+                    {
+                        title: 'The Grand Canyon Summit Pitch',
+                        steps: [
+                            'First, Aliza inspects the sandstone cliff to map out her route.',
+                            'Next, she chalks her hands and reaches for the overhanging jug hold.',
+                            'Then, she shifts her weight carefully to traverse the narrow ridge.',
+                            'Finally, she pulls over the summit rim and cheers at the sunset view!'
+                        ]
+                    },
+                    {
+                        title: 'Gold-Medal Floor Pass',
+                        steps: [
+                            'First, Aliza salutes the judges as her energetic music begins.',
+                            'Next, she launches into a crisp round-off to build momentum.',
+                            'Then, she links a powerful back handspring into a soaring tuck.',
+                            'Finally, she lands motionless with a huge championship smile!'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        /* =========================================================
+           5. ACTIVE RUN STATE & OBSTACLE GENERATOR (10 OBSTACLES)
+           ========================================================= */
+        let run = {
+            active: false,
+            theme: 'triathlon',
+            obstacles: [],
+            currentIndex: 0,
+            combo: 0,
+            conqueredWords: [],
+            busy: false,
+            // Syllable Slicer state
+            selectedGaps: new Set(),
+            // Routine Sequencer state
+            shuffledSteps: [],
+            pickedSteps: [],
+            // Optional Fluency Timer
+            timerId: null,
+            timeLeft: 15,
+            readBonusEarned: false
+        };
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Auto-split any custom school word into rough readable syllable chunks
+        function autoSplitSyllables(word) {
+            const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+            if (clean.length <= 4) return [clean];
+            const chunks = clean.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?/gi);
+            if (!chunks || chunks.length < 2) {
+                const mid = Math.ceil(clean.length / 2);
+                return [clean.slice(0, mid), clean.slice(mid)];
+            }
+            // Merge trailing consonant-only cluster onto last syllable
+            const joined = chunks.join('');
+            if (joined.length < clean.length) {
+                chunks[chunks.length - 1] += clean.slice(joined.length);
+            }
+            return chunks;
+        }
+
+        function buildCustomObstacles(customWords) {
+            const list = [];
+            const fallbackDistractors = ['summit', 'courage', 'balance', 'nimble', 'canyon', 'ribbon', 'sprint', 'sparkle', 'climb', 'vault'];
+
+            customWords.forEach((rawWord, idx) => {
+                const w = rawWord.trim();
+                if (!w) return;
+                const parts = autoSplitSyllables(w);
+                if (parts.length >= 2 && idx % 2 === 0) {
+                    list.push({
+                        mechanic: 'syllable',
+                        word: w,
+                        parts,
+                        clue: 'School Power Word! Slice it into chunks to leap across!',
+                        isCustom: true
+                    });
+                } else {
+                    const otherPool = customWords.filter(x => x.toLowerCase() !== w.toLowerCase());
+                    const d1 = otherPool[0] || fallbackDistractors[idx % fallbackDistractors.length];
+                    const d2 = otherPool[1] || fallbackDistractors[(idx + 3) % fallbackDistractors.length];
+                    list.push({
+                        mechanic: 'vocab',
+                        prompt: `School Power Word! Tap the hold that reads "${w}" (listen & match):`,
+                        answer: w,
+                        distractors: [d1 === w ? 'canyon' : d1, d2 === w ? 'sprint' : d2],
+                        hint: `Listen carefully to the first sound in "${w}" and find the matching climbing hold!`,
+                        speakPromptWord: w,
+                        isCustom: true
+                    });
+                }
+            });
+            return list;
+        }
+
+        function generateObstacleRun(theme) {
+            const lvl = settings.readingLevel;
+            const focus = settings.focusMode;
+
+            const sylPool = shuffle(CONTENT_BANK.syllables[lvl] || CONTENT_BANK.syllables[2]);
+            const vocPool = shuffle(CONTENT_BANK.vocab[lvl] || CONTENT_BANK.vocab[2]);
+            const infPool = shuffle(CONTENT_BANK.inference[lvl] || CONTENT_BANK.inference[2]);
+            const seqPool = shuffle(CONTENT_BANK.sequences[lvl] || CONTENT_BANK.sequences[2]);
+
+            const customObs = buildCustomObstacles(settings.customWords || []);
+            const plan = [];
+
+            // Determine mechanic mix based on Focus Mode
+            let pattern;
+            if (focus === 'decoding') {
+                pattern = ['syllable', 'vocab', 'syllable', 'vocab', 'syllable', 'vocab', 'syllable', 'vocab', 'syllable', 'vocab'];
+            } else if (focus === 'comprehension') {
+                pattern = ['inference', 'sequence', 'inference', 'vocab', 'inference', 'sequence', 'inference', 'vocab', 'inference', 'sequence'];
+            } else if (focus === 'fluency') {
+                pattern = ['vocab', 'syllable', 'vocab', 'vocab', 'syllable', 'vocab', 'syllable', 'vocab', 'vocab', 'syllable'];
+            } else {
+                // Balanced Mix
+                pattern = ['vocab', 'syllable', 'inference', 'vocab', 'sequence', 'syllable', 'inference', 'vocab', 'syllable', 'sequence'];
+            }
+
+            let si = 0, vi = 0, ii = 0, qi = 0, ci = 0;
+
+            for (let i = 0; i < TOTAL_OBSTACLES; i++) {
+                // Assign visual world per obstacle
+                const worlds = ['climbing', 'ninja', 'gymnastics'];
+                const world = theme === 'triathlon' ? worlds[i % 3] : theme;
+                const obsName = OBSTACLE_NAMES[world][i] || `Obstacle ${i + 1}`;
+
+                let item = null;
+                // Inject custom school words on alternating obstacles when available
+                if (ci < customObs.length && (i % 2 === 0 || ci < customObs.length)) {
+                    item = { ...customObs[ci++] };
+                } else {
+                    const mech = pattern[i];
+                    if (mech === 'syllable') {
+                        item = { mechanic: 'syllable', ...sylPool[si++ % sylPool.length] };
+                    } else if (mech === 'vocab') {
+                        item = { mechanic: 'vocab', ...vocPool[vi++ % vocPool.length] };
+                    } else if (mech === 'inference') {
+                        item = { mechanic: 'inference', ...infPool[ii++ % infPool.length] };
+                    } else {
+                        item = { mechanic: 'sequence', ...seqPool[qi++ % seqPool.length] };
+                    }
+                }
+
+                plan.push({
+                    ...item,
+                    world,
+                    obstacleName: obsName,
+                    index: i
+                });
+            }
+
+            return plan;
+        }
+
+        /* =========================================================
+           6. SVG CHARACTER & WORLD RENDERERS (ALIZA + 3 WORLDS)
+           ========================================================= */
+        function getAlizaSVG(sizeClass = 'w-full h-full') {
+            const c = settings.gearColor || '#ec4899';
+            return `
+                <svg viewBox="0 0 120 120" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg" aria-label="Aliza">
+                    <!-- Dynamic Ponytail -->
+                    <path d="M84 34 C106 24, 114 48, 100 62 C95 66, 90 58, 86 48 Z" fill="#451a03"/>
+                    <!-- Hair Ribbon / Scrunchie -->
+                    <circle cx="84" cy="36" r="7" fill="${c}"/>
+                    <!-- Athletic Outfit / Cape Accent -->
+                    <path d="M36 74 L84 74 L92 114 L28 114 Z" fill="${c}" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M52 74 L68 74 L64 96 L56 96 Z" fill="#ffffff" opacity="0.85"/>
+                    <!-- Star Emblem -->
+                    <text x="60" y="99" text-anchor="middle" font-size="14" fill="#fbbf24">★</text>
+                    <!-- Head -->
+                    <circle cx="60" cy="46" r="28" fill="#fcd3b6" stroke="#1e293b" stroke-width="3"/>
+                    <!-- Hair Bangs -->
+                    <path d="M32 42 C34 18, 86 18, 88 42 C80 30, 68 28, 60 32 C50 28, 40 32, 32 42 Z" fill="#451a03"/>
+                    <!-- Hero Headband -->
+                    <path d="M33 36 Q60 28 87 36 L87 43 Q60 36 33 43 Z" fill="${c}"/>
+                    <!-- Sparkling Eyes -->
+                    <circle cx="49" cy="50" r="4" fill="#1e293b"/>
+                    <circle cx="71" cy="50" r="4" fill="#1e293b"/>
+                    <circle cx="50.5" cy="48.5" r="1.4" fill="#ffffff"/>
+                    <circle cx="72.5" cy="48.5" r="1.4" fill="#ffffff"/>
+                    <!-- Rosy Cheeks & Big Confident Smile -->
+                    <ellipse cx="42" cy="57" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                    <ellipse cx="78" cy="57" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                    <path d="M50 58 Q60 68 70 58" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        function renderStage(world, progressRatio, animClass = '') {
+            const stage = document.getElementById('game-stage');
+            if (!stage) return;
+
+            const pctX = 14 + Math.min(progressRatio, 1) * 72;
+            const pctY = world === 'climbing'
+                ? 76 - Math.min(progressRatio, 1) * 52
+                : 62;
+
+            let bgHtml = '';
+            if (world === 'climbing') {
+                bgHtml = `
+                    <div class="absolute inset-0 bg-gradient-to-b from-sky-300 via-amber-100 to-orange-200"></div>
+                    <svg viewBox="0 0 600 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full">
+                        <!-- Canyon Mesa & Sandstone Cliff -->
+                        <path d="M0 165 L90 110 L210 135 L330 68 L480 42 L600 22 L600 200 L0 200 Z" fill="#d97706" opacity="0.35"/>
+                        <path d="M0 190 L130 140 L260 118 L410 75 L540 48 L600 35 L600 200 L0 200 Z" fill="#c2410c" opacity="0.72"/>
+                        <!-- Colorful Climbing Holds along the Cliff -->
+                        <circle cx="110" cy="146" r="7" fill="#fbbf24"/>
+                        <circle cx="195" cy="126" r="8" fill="#34d399"/>
+                        <circle cx="290" cy="108" r="7" fill="#f472b6"/>
+                        <circle cx="385" cy="84" r="8" fill="#38bdf8"/>
+                        <circle cx="485" cy="60" r="8" fill="#a78bfa"/>
+                        <!-- Summit Flag -->
+                        <line x1="548" y1="14" x2="548" y2="54" stroke="#1e293b" stroke-width="4"/>
+                        <polygon points="548,14 584,25 548,36" fill="#ef4444"/>
+                    </svg>
+                `;
+            } else if (world === 'ninja') {
+                bgHtml = `
+                    <div class="absolute inset-0 bg-gradient-to-b from-slate-900 via-indigo-950 to-sky-900"></div>
+                    <svg viewBox="0 0 600 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full">
+                        <!-- Arena Spotlights -->
+                        <polygon points="90,0 40,200 160,200" fill="#38bdf8" opacity="0.1"/>
+                        <polygon points="310,0 240,200 390,200" fill="#a855f7" opacity="0.1"/>
+                        <polygon points="510,0 450,200 580,200" fill="#fbbf24" opacity="0.12"/>
+                        <!-- Overhead Truss & Hanging Rings -->
+                        <rect x="0" y="14" width="600" height="10" fill="#334155"/>
+                        <line x1="160" y1="24" x2="160" y2="62" stroke="#94a3b8" stroke-width="3"/>
+                        <circle cx="160" cy="70" r="10" fill="none" stroke="#38bdf8" stroke-width="4"/>
+                        <line x1="290" y1="24" x2="290" y2="58" stroke="#94a3b8" stroke-width="3"/>
+                        <circle cx="290" cy="66" r="10" fill="none" stroke="#f472b6" stroke-width="4"/>
+                        <line x1="415" y1="24" x2="415" y2="62" stroke="#94a3b8" stroke-width="3"/>
+                        <circle cx="415" cy="70" r="10" fill="none" stroke="#fbbf24" stroke-width="4"/>
+                        <!-- Quintuple Steps -->
+                        <rect x="45" y="152" width="48" height="14" rx="5" fill="#ef4444"/>
+                        <rect x="135" y="146" width="48" height="14" rx="5" fill="#38bdf8"/>
+                        <rect x="235" y="152" width="48" height="14" rx="5" fill="#ef4444"/>
+                        <!-- Warped Wall + Red Buzzer -->
+                        <path d="M475 180 Q530 165 548 52 L595 52 L595 180 Z" fill="#1e40af" stroke="#60a5fa" stroke-width="3"/>
+                        <circle cx="566" cy="44" r="12" fill="#ef4444" stroke="#fef08a" stroke-width="3"/>
+                    </svg>
+                `;
+            } else {
+                // Gymnastics Championship Arena
+                bgHtml = `
+                    <div class="absolute inset-0 bg-gradient-to-b from-fuchsia-100 via-pink-50 to-amber-50"></div>
+                    <svg viewBox="0 0 600 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full">
+                        <!-- Arena Banner Ribbons -->
+                        <path d="M0 24 Q150 54 300 24 T600 24 L600 0 L0 0 Z" fill="#ec4899" opacity="0.22"/>
+                        <text x="80" y="42" font-size="18" opacity="0.55">✨</text>
+                        <text x="300" y="34" font-size="22" opacity="0.65">🏅</text>
+                        <text x="520" y="42" font-size="18" opacity="0.55">✨</text>
+                        <!-- Balance Beam -->
+                        <rect x="55" y="132" width="420" height="16" rx="6" fill="#d6b89c" stroke="#92400e" stroke-width="2.5"/>
+                        <rect x="115" y="148" width="12" height="38" fill="#64748b"/>
+                        <rect x="405" y="148" width="12" height="38" fill="#64748b"/>
+                        <!-- Gold Landing Podium -->
+                        <rect x="505" y="144" width="76" height="42" rx="8" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+                        <text x="543" y="171" text-anchor="middle" font-size="16" font-weight="bold" fill="#78350f">10.0</text>
+                    </svg>
+                `;
+            }
+
+            stage.innerHTML = `
+                ${bgHtml}
+                <!-- Safe Blue Crash Mat at Bottom -->
+                <div class="absolute bottom-0 inset-x-0 h-5 bg-gradient-to-r from-sky-500 via-blue-500 to-sky-500 border-t-2 border-sky-300 flex items-center justify-center">
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-white/90">Safety Crash Mat</span>
+                </div>
+
+                <!-- Aliza Hero Token -->
+                <div id="aliza-actor"
+                    class="absolute w-16 h-16 sm:w-20 sm:h-20 transition-all duration-700 ease-out ${animClass}"
+                    style="left: ${pctX}%; top: ${pctY}%; transform: translate(-50%, -65%);">
+                    ${getAlizaSVG('w-full h-full drop-shadow-lg')}
+                </div>
+
+                <!-- World Tag -->
+                <div class="absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-white/85 backdrop-blur-sm text-[11px] font-bold text-slate-800 shadow-sm">
+                    ${world === 'climbing' ? '🧗‍♀️ Canyon Cliff' : world === 'ninja' ? '🥷 Ninja Course' : '🤸‍♀️ Gymnastics Arena'}
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           7. VISUAL PARTICLES (CHALK-DUST BURST & GOLD SPARKLES)
+           ========================================================= */
+        function spawnBurst(originEl, kind = 'sparkle') {
+            const rect = originEl
+                ? originEl.getBoundingClientRect()
+                : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            const symbols = kind === 'chalk'
+                ? ['☁️', '⚪', '✨', '💨']
+                : ['⭐', '✨', '🏅', '🌟'];
+
+            for (let i = 0; i < 12; i++) {
+                const el = document.createElement('div');
+                el.className = 'fx-particle text-lg';
+                el.textContent = symbols[i % symbols.length];
+                const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+                const dist = 42 + Math.random() * 55;
+                el.style.left = `${cx}px`;
+                el.style.top = `${cy}px`;
+                el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                el.style.setProperty('--ty', `${Math.sin(angle) * dist - 16}px`);
+                el.style.setProperty('--rot', `${(Math.random() - 0.5) * 200}deg`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 900);
+            }
+        }
+
+        function spawnConfetti() {
+            const colors = ['#ec4899', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ef4444'];
+            for (let i = 0; i < 42; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = `${Math.random() * 100}vw`;
+                p.style.top = `${-10 - Math.random() * 40}px`;
+                p.style.background = colors[i % colors.length];
+                p.style.animationDelay = `${Math.random() * 0.45}s`;
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 2200);
+            }
+        }
+
+        /* =========================================================
+           8. GAME FLOW, PROGRESS BAR & OPTIONAL FLUENCY TIMER
+           ========================================================= */
+        function showView(id) {
+            ['view-home', 'view-game', 'view-victory'].forEach(v => {
+                const el = document.getElementById(v);
+                if (el) el.classList.toggle('hidden', v !== id);
+            });
+        }
+
+        function setFeedback(message, tone = 'neutral') {
+            const bar = document.getElementById('feedback-bar');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            if (!bar || !icon || !text) return;
+
+            text.textContent = message;
+            bar.className = 'min-h-[54px] rounded-2xl px-4 py-2.5 flex items-center justify-center gap-3 text-sm sm:text-base font-semibold transition-all border ';
+
+            if (tone === 'success') {
+                bar.className += 'bg-emerald-50 border-emerald-300 text-emerald-900';
+                icon.textContent = '🌟';
+            } else if (tone === 'hint') {
+                bar.className += 'bg-amber-50 border-amber-300 text-amber-950';
+                icon.textContent = '🛡️';
+            } else {
+                bar.className += 'bg-white/90 border-slate-200 text-slate-700';
+                icon.textContent = '✨';
+            }
+        }
+
+        function stopTimer() {
+            if (run.timerId) {
+                clearInterval(run.timerId);
+                run.timerId = null;
+            }
+        }
+
+        function startFluencyTimerIfEnabled() {
+            stopTimer();
+            const container = document.getElementById('timer-container');
+            const shouldRun = settings.timerEnabled || settings.focusMode === 'fluency';
+            if (!shouldRun) {
+                if (container) container.classList.add('hidden');
+                return;
+            }
+            if (container) container.classList.remove('hidden');
+
+            const total = settings.readingLevel === 1 ? 22 : 16;
+            run.timeLeft = total;
+            updateTimerDisplay(total);
+
+            run.timerId = setInterval(() => {
+                run.timeLeft -= 0.1;
+                if (run.timeLeft <= 0) {
+                    run.timeLeft = 0;
+                    updateTimerDisplay(total);
+                    stopTimer();
+                    setFeedback('Buzzer sounded—no worries, Aliza! Take your time and still crush this obstacle!', 'hint');
+                    return;
+                }
+                updateTimerDisplay(total);
+            }, 100);
+        }
+
+        function updateTimerDisplay(total) {
+            const bar = document.getElementById('timer-bar');
+            const secs = document.getElementById('timer-secs');
+            const pct = Math.max(0, (run.timeLeft / total) * 100);
+            if (bar) bar.style.width = `${pct}%`;
+            if (secs) secs.textContent = `${Math.ceil(run.timeLeft)}s`;
+        }
+
+        function renderProgressTrack() {
+            const track = document.getElementById('progress-track');
+            if (!track) return;
+            track.innerHTML = Array.from({ length: TOTAL_OBSTACLES }, (_, i) => {
+                let cls = 'bg-slate-200 text-slate-500';
+                if (i < run.currentIndex) cls = 'bg-emerald-500 text-white';
+                else if (i === run.currentIndex) cls = 'bg-indigo-600 text-white ring-2 ring-indigo-300 scale-105';
+                return `<div class="flex-1 h-7 rounded-xl font-bold text-xs flex items-center justify-center transition-all ${cls}">${i < run.currentIndex ? '✓' : i + 1}</div>`;
+            }).join('');
+        }
+
+        function selectThemeAndStart(theme) {
+            settings.theme = theme;
+            saveSettings();
+            startAdventure(theme);
+        }
+
+        function startAdventure(theme) {
+            playSfx('click');
+            run.active = true;
+            run.theme = theme || settings.theme || 'triathlon';
+            run.obstacles = generateObstacleRun(run.theme);
+            run.currentIndex = 0;
+            run.combo = 0;
+            run.conqueredWords = [];
+            run.busy = false;
+
+            showView('view-game');
+            updateHUD();
+            renderCurrentObstacle();
+        }
+
+        function renderCurrentObstacle() {
+            stopTimer();
+            stopReadBack();
+            run.busy = false;
+            run.readBonusEarned = false;
+            renderProgressTrack();
+
+            const obs = run.obstacles[run.currentIndex];
+            if (!obs) {
+                finishAdventure();
+                return;
+            }
+
+            document.getElementById('obstacle-badge').textContent = `Obstacle ${run.currentIndex + 1} / ${TOTAL_OBSTACLES}`;
+            document.getElementById('obstacle-name').textContent = obs.obstacleName;
+
+            renderStage(obs.world, run.currentIndex / TOTAL_OBSTACLES);
+            setFeedback(`Obstacle ${run.currentIndex + 1}: ${obs.obstacleName}! You've got this, Aliza!`, 'neutral');
+
+            if (obs.mechanic === 'syllable') renderSyllableObstacle(obs);
+            else if (obs.mechanic === 'vocab') renderVocabObstacle(obs);
+            else if (obs.mechanic === 'inference') renderInferenceObstacle(obs);
+            else renderSequenceObstacle(obs);
+
+            startFluencyTimerIfEnabled();
+        }
+
+        /* =========================================================
+           9. MECHANIC RENDERERS (SYLLABLE, VOCAB, INFERENCE, SEQUENCE)
+           ========================================================= */
+
+        // 9A. NINJA SYLLABLE SLICER
+        function renderSyllableObstacle(obs) {
+            run.selectedGaps = new Set();
+            const card = document.getElementById('game-card');
+            const letters = obs.word.split('');
+
+            const tilesHtml = letters.map((ch, idx) => {
+                const isLast = idx === letters.length - 1;
+                const gapBtn = isLast ? '' : `
+                    <button id="gap-${idx}" onclick="toggleSliceGap(${idx})" title="Tap to slice here"
+                        class="w-6 sm:w-8 h-12 sm:h-14 flex items-center justify-center rounded-xl transition-all hover:bg-sky-100 focus:outline-none">
+                        <span class="w-1.5 h-8 rounded-full bg-slate-200 transition-all" id="gap-bar-${idx}"></span>
+                    </button>
+                `;
+                return `
+                    <span class="reading-target text-2xl sm:text-4xl font-bold text-slate-800 px-1 select-none">${ch}</span>
+                    ${gapBtn}
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="w-full max-w-xl animate-pop">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold mb-3">
+                        <span>🥷</span> <span>Ninja Word Slice (${obs.parts.length} Syllables)</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-700 mb-3">
+                        Tap between the letters to slice this word into <strong>${obs.parts.length}</strong> chunks!
+                    </h3>
+
+                    <div class="flex items-center justify-center flex-wrap bg-slate-50 border-2 border-sky-200 rounded-3xl px-3 py-4 mb-4">
+                        ${tilesHtml}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="speak('${obs.word.replace(/'/g, "\\'")}', true)" class="game-btn px-4 py-2.5 rounded-2xl bg-sky-100 text-sky-900 font-bold text-sm border border-sky-200">
+                            🔊 Hear Word
+                        </button>
+                        <button onclick="checkSyllableSlices()" id="btn-slice-go"
+                            class="game-btn px-7 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-base">
+                            Slice &amp; Leap! 🥷
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">Clue: ${obs.clue}</p>
+                    ${renderReadBackCoachUI(obs.word, `Say "${obs.word}" Out Loud`)}
+                </div>
+            `;
+
+            speak(`Slice the word ${obs.word} into ${obs.parts.length} syllables, Aliza!`);
+        }
+
+        function toggleSliceGap(idx) {
+            if (run.busy) return;
+            playSfx('click');
+            const bar = document.getElementById(`gap-bar-${idx}`);
+            if (run.selectedGaps.has(idx)) {
+                run.selectedGaps.delete(idx);
+                if (bar) bar.className = 'w-1.5 h-8 rounded-full bg-slate-200 transition-all';
+            } else {
+                run.selectedGaps.add(idx);
+                if (bar) bar.className = 'w-2 h-11 rounded-full bg-rose-500 shadow-sm transition-all';
+            }
+        }
+
+        function checkSyllableSlices() {
+            if (run.busy) return;
+            const obs = run.obstacles[run.currentIndex];
+            const expectedGaps = [];
+            let pos = 0;
+            for (let i = 0; i < obs.parts.length - 1; i++) {
+                pos += obs.parts[i].length;
+                expectedGaps.push(pos - 1);
+            }
+
+            const picked = Array.from(run.selectedGaps).sort((a, b) => a - b);
+            const isExact = picked.length === expectedGaps.length && picked.every((v, i) => v === expectedGaps[i]);
+
+            if (isExact) {
+                handleObstacleSuccess(obs.word, document.getElementById('btn-slice-go'), 'ninja', `Awesome ninja slice, Aliza! ${obs.parts.join(' • ')}!`);
+            } else {
+                handleCrashMatRetry(`Safe bounce on the crash mat! Try clapping "${obs.word}" (${obs.parts.length} claps) — hint: starts with "${obs.parts[0]}".`);
+            }
+        }
+
+        // 9B. CANYON ROCK CLIMBING HOLDS (VOCAB / SYNONYMS / CONTEXT)
+        function renderVocabObstacle(obs) {
+            const card = document.getElementById('game-card');
+            const options = shuffle([obs.answer, ...obs.distractors]);
+            const holdColors = [
+                'bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-950',
+                'bg-teal-100 hover:bg-teal-200 border-teal-300 text-teal-950',
+                'bg-fuchsia-100 hover:bg-fuchsia-200 border-fuchsia-300 text-fuchsia-950'
+            ];
+
+            card.innerHTML = `
+                <div class="w-full max-w-xl animate-pop">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-900 text-xs font-bold mb-3">
+                        <span>🧗‍♀️</span> <span>${obs.isCustom ? 'School Power Word Hold' : 'Climbing Hold Clue'}</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3 leading-snug">
+                        ${obs.prompt}
+                    </h3>
+                    <button onclick="speak('${(obs.speakPromptWord || obs.prompt.replace(/____/g, 'blank')).replace(/'/g, "\\'")}', true)"
+                        class="game-btn mb-4 px-4 py-1.5 rounded-full bg-sky-100 text-sky-900 font-bold text-xs border border-sky-200">
+                        🔊 Read Clue Aloud
+                    </button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        ${options.map((word, i) => `
+                            <button onclick="checkVocabChoice('${word.replace(/'/g, "\\'")}', this, event)"
+                                class="game-btn climbing-hold-btn py-4 px-4 border-2 font-bold text-xl sm:text-2xl shadow-md flex flex-col items-center justify-center min-h-[88px] ${holdColors[i % 3]}">
+                                <span class="reading-target">${word}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${renderReadBackCoachUI(obs.speakPromptWord || obs.prompt.replace(/____/g, obs.answer), 'Read It Out Loud')}
+                </div>
+            `;
+
+            speak(obs.speakPromptWord ? `Find the climbing hold that says ${obs.speakPromptWord}, Aliza!` : obs.prompt.replace(/____/g, 'blank'));
+        }
+
+        function checkVocabChoice(choice, btnEl) {
+            if (run.busy) return;
+            const obs = run.obstacles[run.currentIndex];
+            if (choice.toLowerCase() === obs.answer.toLowerCase()) {
+                btnEl.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+                handleObstacleSuccess(obs.answer, btnEl, 'chalk', `Awesome climb, Aliza! "${obs.answer}" was the solid hold!`);
+            } else {
+                btnEl.classList.add('animate-wobble');
+                setTimeout(() => btnEl.classList.remove('animate-wobble'), 400);
+                handleCrashMatRetry(`Safe landing on the crash mat! Hint: ${obs.hint}`);
+            }
+        }
+
+        // 9C. ACTION PASSAGE INFERENCE
+        function renderInferenceObstacle(obs) {
+            const card = document.getElementById('game-card');
+            const options = shuffle([obs.answer, ...obs.distractors]);
+
+            card.innerHTML = `
+                <div class="w-full max-w-xl animate-pop">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-900 text-xs font-bold mb-3">
+                        <span>📖</span> <span>Action Story Clue</span>
+                    </div>
+
+                    <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 mb-3 text-left text-slate-800 text-base sm:text-lg leading-relaxed reading-target">
+                        ${obs.passage}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 text-left">${obs.question}</h3>
+                        <button onclick="speak('${(obs.passage + ' ' + obs.question).replace(/'/g, "\\'")}', true)"
+                            class="game-btn px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-900 font-bold text-xs border border-sky-200">
+                            🔊 Read Story
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
+                        ${options.map(choice => `
+                            <button onclick="checkInferenceChoice('${choice.replace(/'/g, "\\'")}', this, event)"
+                                class="game-btn w-full text-left px-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-fuchsia-400 font-semibold text-sm sm:text-base text-slate-800">
+                                ${choice}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${renderReadBackCoachUI(obs.passage, 'Read the Story Out Loud')}
+                </div>
+            `;
+
+            speak(obs.passage + ' ' + obs.question);
+        }
+
+        function checkInferenceChoice(choice, btnEl) {
+            if (run.busy) return;
+            const obs = run.obstacles[run.currentIndex];
+            if (choice === obs.answer) {
+                btnEl.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+                handleObstacleSuccess('Super Sleuth', btnEl, 'sparkle', `Brilliant thinking, Aliza! You spotted the exact story clue!`);
+            } else {
+                btnEl.classList.add('animate-wobble');
+                setTimeout(() => btnEl.classList.remove('animate-wobble'), 400);
+                handleCrashMatRetry(`Bounced safely on the mat! Hint: ${obs.hint}`);
+            }
+        }
+
+        // 9D. GYMNASTICS ROUTINE SEQUENCER (STORY ORDERING)
+        function renderSequenceObstacle(obs) {
+            const card = document.getElementById('game-card');
+            run.pickedSteps = [];
+            run.shuffledSteps = shuffle(obs.steps.map((text, idx) => ({ text, idx })));
+
+            card.innerHTML = `
+                <div class="w-full max-w-xl animate-pop">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-100 text-pink-900 text-xs font-bold mb-2">
+                        <span>🤸‍♀️</span> <span>Gymnastics Routine Order</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1">${obs.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                        Tap the story cards in order from <strong>1st → Last</strong> to build Aliza's dismount combo!
+                    </p>
+
+                    <div id="seq-cards" class="flex flex-col gap-2.5 mb-3">
+                        ${run.shuffledSteps.map((s, renderIdx) => `
+                            <button id="seq-btn-${renderIdx}" onclick="pickSequenceStep(${s.idx}, this)"
+                                class="game-btn w-full text-left px-4 py-3 rounded-2xl bg-white border-2 border-pink-200 hover:border-pink-400 font-semibold text-sm sm:text-base text-slate-800 flex items-center gap-3">
+                                <span class="seq-num w-7 h-7 rounded-full bg-pink-100 text-pink-700 font-bold text-xs flex items-center justify-center flex-shrink-0">?</span>
+                                <span class="reading-target">${s.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex justify-center gap-3">
+                        <button onclick="resetSequenceSelection()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs border border-slate-200">
+                            Reset Order
+                        </button>
+                    </div>
+                    ${renderReadBackCoachUI(obs.steps.join(' '), 'Read the Routine Out Loud')}
+                </div>
+            `;
+
+            speak(`Put ${obs.title} in order from first to last, Aliza!`);
+        }
+
+        function pickSequenceStep(stepIdx, btnEl) {
+            if (run.busy) return;
+            const obs = run.obstacles[run.currentIndex];
+            const expectedNext = run.pickedSteps.length;
+
+            if (run.pickedSteps.includes(stepIdx)) return;
+
+            if (stepIdx === expectedNext) {
+                playSfx('click');
+                run.pickedSteps.push(stepIdx);
+                btnEl.classList.add('!bg-emerald-50', '!border-emerald-400');
+                const badge = btnEl.querySelector('.seq-num');
+                if (badge) {
+                    badge.textContent = String(run.pickedSteps.length);
+                    badge.className = 'seq-num w-7 h-7 rounded-full bg-emerald-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0';
+                }
+
+                if (run.pickedSteps.length === obs.steps.length) {
+                    handleObstacleSuccess(obs.title, btnEl, 'sparkle', `You nailed that dismount, Aliza! Perfect routine order!`);
+                }
+            } else {
+                btnEl.classList.add('animate-wobble');
+                setTimeout(() => btnEl.classList.remove('animate-wobble'), 400);
+                const orderWords = ['First', 'Next', 'Then', 'Finally'];
+                handleCrashMatRetry(`Safe bounce on the mat! Look for the card that comes "${orderWords[expectedNext] || 'next'}" in the routine!`);
+            }
+        }
+
+        function resetSequenceSelection() {
+            if (run.busy) return;
+            const obs = run.obstacles[run.currentIndex];
+            renderSequenceObstacle(obs);
+        }
+
+        /* =========================================================
+           10. SUCCESS, CRASH-MAT RETRY & VICTORY HANDLERS
+           ========================================================= */
+        function handleObstacleSuccess(wordLabel, originEl, sfxKind, praiseText) {
+            run.busy = true;
+            stopTimer();
+            stopReadBack();
+
+            run.combo += 1;
+            settings.stars += 1;
+            if (wordLabel && !run.conqueredWords.includes(wordLabel)) {
+                run.conqueredWords.push(wordLabel);
+            }
+            saveSettings();
+            updateHUD();
+
+            playSfx(sfxKind || 'sparkle');
+            spawnBurst(originEl, sfxKind === 'chalk' ? 'chalk' : 'sparkle');
+
+            const obs = run.obstacles[run.currentIndex];
+            const animClass = obs.world === 'gymnastics' ? 'do-flip' : obs.world === 'ninja' ? 'do-ninja-leap' : '';
+            renderStage(obs.world, (run.currentIndex + 1) / TOTAL_OBSTACLES, animClass);
+
+            setFeedback(praiseText, 'success');
+            speak(praiseText);
+
+            setTimeout(() => {
+                run.currentIndex += 1;
+                if (run.currentIndex >= TOTAL_OBSTACLES) {
+                    finishAdventure();
+                } else {
+                    renderCurrentObstacle();
+                }
+            }, 1550);
+        }
+
+        function handleCrashMatRetry(hintText) {
+            run.combo = 0;
+            updateHUD();
+            playSfx('mat');
+
+            const actor = document.getElementById('aliza-actor');
+            if (actor) {
+                actor.classList.remove('do-crash-mat');
+                void actor.offsetWidth; // trigger reflow
+                actor.classList.add('do-crash-mat');
+            }
+
+            setFeedback(hintText, 'hint');
+            speak(hintText);
+        }
+
+        function finishAdventure() {
+            stopTimer();
+            stopReadBack();
+            run.active = false;
+            settings.coursesCompleted += 1;
+            settings.stars += 3; // Bonus finish stars
+            saveSettings();
+            updateHUD();
+
+            playSfx('fanfare');
+            spawnConfetti();
+
+            const titleEl = document.getElementById('victory-title');
+            const subEl = document.getElementById('victory-subtitle');
+            const wordsEl = document.getElementById('victory-words');
+
+            if (titleEl) titleEl.textContent = 'Champion Aliza!';
+            if (subEl) subEl.textContent = `You conquered all ${TOTAL_OBSTACLES} obstacles and earned +3 Bonus Championship Stars!`;
+            if (wordsEl) {
+                wordsEl.innerHTML = run.conqueredWords.map(w => `
+                    <button onclick="speak('${w.replace(/'/g, "\\'")}', true)"
+                        class="game-btn px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm">
+                        🔊 ${w}
+                    </button>
+                `).join('');
+            }
+
+            showView('view-victory');
+            speak('Way to go, Champion Aliza! You conquered all ten obstacles and nailed the finale!');
+        }
+
+        /* =========================================================
+           11. HUD, HOME UI & GROWN-UP SETTINGS ("FLEXIBILITY ENGINE")
+           ========================================================= */
+        function getRankTitle(stars) {
+            if (stars >= 60) return 'Grand Summit Legend';
+            if (stars >= 35) return 'Gold-Medal Ninja';
+            if (stars >= 15) return 'Canyon Trailblazer';
+            return 'Rising Climber';
+        }
+
+        function updateHUD() {
+            const avatarHud = document.getElementById('hud-avatar');
+            const avatarHome = document.getElementById('home-aliza-stage');
+            if (avatarHud) avatarHud.innerHTML = getAlizaSVG('w-10 h-10');
+            if (avatarHome) avatarHome.innerHTML = getAlizaSVG('w-full h-full drop-shadow-xl');
+
+            const starsEl = document.getElementById('hud-stars');
+            if (starsEl) starsEl.textContent = settings.stars;
+
+            const rankEl = document.getElementById('hud-rank-badge');
+            if (rankEl) rankEl.textContent = getRankTitle(settings.stars);
+
+            const comboEl = document.getElementById('hud-combo-pill');
+            if (comboEl) {
+                if (run.active && run.combo >= 2) {
+                    comboEl.classList.remove('hidden');
+                    comboEl.textContent = `🔥 x${run.combo}`;
+                } else {
+                    comboEl.classList.add('hidden');
+                }
+            }
+
+            // TTS Quick Button
+            const ttsLabel = document.getElementById('tts-quick-label');
+            const ttsBtn = document.getElementById('btn-tts-quick');
+            if (ttsLabel) ttsLabel.textContent = settings.ttsEnabled ? 'Voice: On' : 'Voice: Off';
+            if (ttsBtn) {
+                ttsBtn.classList.toggle('opacity-60', !settings.ttsEnabled);
+            }
+
+            // Dyslexia Body Class
+            document.body.classList.toggle('dyslexia-mode', !!settings.dyslexiaMode);
+
+            // Home Banner Tags
+            const levelNames = { 1: 'Emerging (1st–2nd)', 2: 'Grade-Level (3rd)', 3: 'Advanced (4th–5th)' };
+            const focusNames = {
+                balanced: 'Balanced Mix',
+                decoding: 'Phonics & Decoding',
+                comprehension: 'Comprehension',
+                fluency: 'Speed & Fluency'
+            };
+            const themeStartLabels = {
+                triathlon: 'Start 10-Obstacle Triathlon!',
+                climbing: 'Start Canyon Rock Climb!',
+                ninja: 'Start Ultimate Ninja Course!',
+                gymnastics: 'Start Gymnastics Arena!'
+            };
+
+            const lvlTag = document.getElementById('home-level-tag');
+            const focTag = document.getElementById('home-focus-tag');
+            const cusTag = document.getElementById('home-custom-tag');
+            const startLbl = document.getElementById('home-start-label');
+
+            if (lvlTag) lvlTag.textContent = `Level: ${levelNames[settings.readingLevel] || '3rd Grade'}`;
+            if (focTag) focTag.textContent = `Focus: ${focusNames[settings.focusMode] || 'Balanced Mix'}`;
+            if (cusTag) cusTag.classList.toggle('hidden', !(settings.customWords && settings.customWords.length));
+            if (startLbl) startLbl.textContent = themeStartLabels[settings.theme] || 'Start 10-Obstacle Adventure!';
+
+            renderGearColorPicker();
+        }
+
+        function renderGearColorPicker() {
+            const container = document.getElementById('home-color-picker');
+            if (!container) return;
+            container.innerHTML = GEAR_COLORS.map(c => {
+                const active = settings.gearColor === c.hex ? 'ring-4 ring-slate-800 scale-110' : 'opacity-85 hover:opacity-100';
+                return `
+                    <button onclick="setGearColor('${c.hex}')" title="${c.name}"
+                        class="w-8 h-8 rounded-full border-2 border-white shadow-md transition-transform ${active}"
+                        style="background:${c.hex};"></button>
+                `;
+            }).join('');
+        }
+
+        function setGearColor(hex) {
+            playSfx('click');
+            settings.gearColor = hex;
+            saveSettings();
+            updateHUD();
+        }
+
+        function toggleQuickTTS() {
+            settings.ttsEnabled = !settings.ttsEnabled;
+            if (!settings.ttsEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            saveSettings();
+            updateHUD();
+            if (settings.ttsEnabled) speak('Voice is on, Aliza!', true);
+        }
+
+        function goHome() {
+            stopTimer();
+            stopReadBack();
+            run.active = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            showView('view-home');
+            updateHUD();
+        }
+
+        function openSettingsModal() {
+            resetConfirmArmed = false;
+            const resetBtn = document.getElementById('btn-reset-stats');
+            if (resetBtn) resetBtn.textContent = 'Reset Stars';
+
+            syncSettingsModalUI();
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function closeSettingsModal(applyLive = false) {
+            document.getElementById('modal-settings').classList.add('hidden');
+            updateHUD();
+            if (applyLive && run.active) {
+                // Smoothly rebuild remaining obstacles from current index with new settings
+                const fresh = generateObstacleRun(settings.theme);
+                run.theme = settings.theme;
+                for (let i = run.currentIndex; i < TOTAL_OBSTACLES; i++) {
+                    run.obstacles[i] = fresh[i];
+                }
+                renderCurrentObstacle();
+            }
+        }
+
+        function syncSettingsModalUI() {
+            const levelNames = { 1: 'Emerging (1st–2nd)', 2: 'Grade-Level (3rd)', 3: 'Advanced (4th–5th)' };
+            document.getElementById('slider-level').value = settings.readingLevel;
+            document.getElementById('settings-level-badge').textContent = levelNames[settings.readingLevel] || 'Grade-Level (3rd)';
+
+            document.querySelectorAll('.theme-opt').forEach(btn => {
+                const active = btn.dataset.theme === settings.theme;
+                btn.className = `theme-opt px-3 py-2 rounded-xl text-xs font-bold border text-left transition-all ${
+                    active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`;
+            });
+
+            document.querySelectorAll('.focus-opt').forEach(btn => {
+                const active = btn.dataset.focus === settings.focusMode;
+                btn.className = `focus-opt px-3 py-2 rounded-xl text-xs font-bold border text-left transition-all ${
+                    active ? 'bg-fuchsia-600 text-white border-fuchsia-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`;
+            });
+
+            const cw = settings.customWords || [];
+            document.getElementById('custom-words-input').value = cw.join(', ');
+            document.getElementById('custom-word-count').textContent = `${cw.length} active`;
+
+            document.getElementById('opt-dyslexia').checked = !!settings.dyslexiaMode;
+            document.getElementById('opt-tts').checked = !!settings.ttsEnabled;
+            document.getElementById('opt-sfx').checked = !!settings.sfxEnabled;
+            document.getElementById('opt-timer').checked = !!settings.timerEnabled;
+            populateVoiceDropdown();
+        }
+
+        function onLevelSliderChange(val) {
+            settings.readingLevel = Number(val);
+            saveSettings();
+            syncSettingsModalUI();
+        }
+
+        function setSettingTheme(theme) {
+            settings.theme = theme;
+            saveSettings();
+            syncSettingsModalUI();
+        }
+
+        function setSettingFocus(focus) {
+            settings.focusMode = focus;
+            if (focus === 'fluency') settings.timerEnabled = true;
+            saveSettings();
+            syncSettingsModalUI();
+        }
+
+        function applyCustomWords() {
+            const raw = document.getElementById('custom-words-input').value || '';
+            const parsed = raw
+                .split(/[\n,]+/)
+                .map(w => w.trim())
+                .filter(w => w.length >= 2)
+                .slice(0, 12);
+            settings.customWords = parsed;
+            saveSettings();
+            syncSettingsModalUI();
+            playSfx('sparkle');
+        }
+
+        function clearCustomWords() {
+            settings.customWords = [];
+            saveSettings();
+            syncSettingsModalUI();
+        }
+
+        function toggleAccessibility(key, checked) {
+            settings[key] = !!checked;
+            saveSettings();
+            updateHUD();
+        }
+
+        function resetAllProgress() {
+            const btn = document.getElementById('btn-reset-stats');
+            if (!resetConfirmArmed) {
+                resetConfirmArmed = true;
+                if (btn) btn.textContent = 'Tap Again to Confirm';
+                return;
+            }
+            resetConfirmArmed = false;
+            settings.stars = 0;
+            settings.coursesCompleted = 0;
+            saveSettings();
+            updateHUD();
+            if (btn) btn.textContent = 'Stars Reset ✓';
+        }
+
+        /* =========================================================
+           12. BOOTSTRAP ON WINDOW LOAD
+           ========================================================= */
+        window.onload = function () {
+            initVoices();
+            updateHUD();
+        };
+    </script>
+</body>
+</html>
