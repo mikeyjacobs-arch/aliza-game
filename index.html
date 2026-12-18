@@ -783,7 +783,7 @@
                         <span id="custom-word-count" class="text-xs font-bold text-amber-800">0 active</span>
                     </div>
                     <p class="text-xs text-amber-900/80 mb-2">
-                        Paste 5–10 spelling or vocabulary words from Aliza's school week (separated by commas or new lines). They'll appear right on the holds &amp; obstacles!
+                        Paste up to 100 spelling or vocabulary words from Aliza's school week (separated by commas or new lines). They'll appear right on the holds &amp; obstacles!
                     </p>
                     <textarea id="custom-words-input" rows="2" placeholder="e.g., courage, balance, adventure, summit, rhythm, obstacle"
                         class="w-full rounded-xl border border-amber-300 bg-white p-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
@@ -3739,7 +3739,7 @@
 
         function applyCustomWords() {
             const raw = document.getElementById('custom-words-input').value || '';
-            const parsed = raw.split(/[\n,]+/).map(w => w.trim()).filter(w => w.length >= 2).slice(0, 12);
+            const parsed = raw.split(/[\n,]+/).map(w => w.trim()).filter(w => w.length >= 2).slice(0, 100);
             settings.customWords = parsed;
             saveSettings();
             syncSettingsModalUI();
